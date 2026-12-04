@@ -2,26 +2,89 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+html,
+body {
+  background-color: #FAF7F2;
+  color: #2A2320;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Top marquee ticker: pure CSS, continuous ~50px/s, pauses on hover */
+@keyframes top-ticker-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+.animate-top-ticker {
+  display: flex;
+  width: max-content;
+  animation: top-ticker-scroll 34s linear infinite;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+.ticker-wrap:hover .animate-top-ticker {
+  animation-play-state: paused;
+}
+
+/* ThingsToDo 5s active item progress bar (transform: scaleX only) */
+@keyframes things-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-things-progress {
+  transform-origin: left;
+  animation: things-progress 5s linear forwards;
+}
+
+/* LawnCompare 2-pulse maroon ring on handle */
+@keyframes handle-ring-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.animate-handle-pulse-twice {
+  animation: handle-ring-pulse 1.2s ease-out 2 forwards;
+}
+
+/* LawnCompare evening warm glow breathe (opacity only, paused off-screen) */
+@keyframes evening-glow-breathe {
+  0%, 100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-evening-glow {
+  animation: evening-glow-breathe 4s ease-in-out infinite;
+}
+
+:focus-visible {
+  outline: 2px solid #C9A24B;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-top-ticker,
+  .animate-things-progress,
+  .animate-handle-pulse-twice,
+  .animate-evening-glow {
+    animation: none !important;
   }
 }

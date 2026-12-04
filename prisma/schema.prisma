@@ -1,0 +1,235 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("FRONTDESK") // OWNER | MANAGER | FRONTDESK
+  createdAt    DateTime @default(now())
+}
+
+model RoomType {
+  id                String      @id @default(cuid())
+  slug              String      @unique
+  name              String
+  nameHi            String
+  tagline           String
+  taglineHi         String      @default("")
+  description       String
+  descriptionHi     String
+  maxGuests         Int
+  basePrice         Int
+  weekendPrice      Int
+  peakPrice         Int
+  totalUnits        Int         @default(2)
+  minStay           Int         @default(1)
+  taxPercent        Int         @default(12)
+  breakfastIncluded Boolean     @default(true)
+  dinnerIncluded    Boolean     @default(false)
+  petFriendly       Boolean     @default(true)
+  active            Boolean     @default(true)
+  amenitiesJson     String      // JSON array of strings
+  imagesJson        String      // JSON array of image paths
+  sortOrder         Int         @default(0)
+  units             RoomUnit[]
+  bookings          Booking[]
+  blocks            RoomBlock[]
+  reviews           Review[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+model RoomUnit {
+  id                 String      @id @default(cuid())
+  roomTypeId         String
+  roomType           RoomType    @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  unitNumber         String
+  floor              String      @default("Ground")
+  housekeepingStatus String      @default("CLEAN") // CLEAN | DIRTY | INSPECTED | OUT_OF_ORDER
+  assignedTo         String?
+  notes              String?
+  bookings           Booking[]
+  blocks             RoomBlock[]
+}
+
+model RoomBlock {
+  id         String    @id @default(cuid())
+  roomTypeId String
+  roomType   RoomType  @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  roomUnitId String?
+  roomUnit   RoomUnit? @relation(fields: [roomUnitId], references: [id], onDelete: SetNull)
+  startDate  DateTime
+  endDate    DateTime
+  reason     String
+  createdBy  String    @default("Admin")
+  createdAt  DateTime  @default(now())
+}
+
+model Guest {
+  id            String    @id @default(cuid())
+  name          String
+  email         String?
+  phone         String    @unique
+  city          String?
+  isRepeat      Boolean   @default(false)
+  notes         String?
+  birthday      String?
+  anniversary   String?
+  idProofType   String?
+  idProofNumber String?
+  preCheckedIn  Boolean   @default(false)
+  bookings      Booking[]
+  createdAt     DateTime  @default(now())
+}
+
+model Booking {
+  id              String    @id @default(cuid())
+  bookingCode     String    @unique
+  roomTypeId      String
+  roomType        RoomType  @relation(fields: [roomTypeId], references: [id])
+  roomUnitId      String?
+  roomUnit        RoomUnit? @relation(fields: [roomUnitId], references: [id])
+  guestId         String
+  guest           Guest     @relation(fields: [guestId], references: [id])
+  checkIn         DateTime
+  checkOut        DateTime
+  nights          Int
+  adults          Int       @default(2)
+  children        Int       @default(0)
+  pets            Int       @default(0)
+  extraBeds       Int       @default(0)
+  addOnsJson      String    @default("[]")
+  couponCode      String?
+  discountAmount  Int       @default(0)
+  subtotal        Int
+  taxAmount       Int
+  totalAmount     Int
+  paymentMethod   String    @default("PAY_AT_HOTEL") // RAZORPAY_TEST | PAY_AT_HOTEL | MANUAL
+  paymentStatus   String    @default("PENDING") // PENDING | PAID | REFUNDED
+  status          String    @default("CONFIRMED") // PENDING | CONFIRMED | CHECKED_IN | CHECKED_OUT | CANCELLED
+  source          String    @default("WEBSITE") // WEBSITE | MITRA | PHONE | WHATSAPP | OTA | WALK_IN
+  specialRequests String?
+  isDemo          Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Lead {
+  id              String   @id @default(cuid())
+  type            String   // WEDDING | EVENT | CONTACT | DINING | CALLBACK | BOOKING_REQUEST | ABANDONED | SUPPORT
+  source          String   @default("WEBSITE") // WEBSITE | MITRA
+  name            String
+  phone           String
+  email           String?
+  eventDate       String?
+  guestCount      Int?
+  budget          String?
+  message         String
+  status          String   @default("NEW") // NEW | CONTACTED | QUOTED | CONFIRMED | WON | LOST
+  needsHumanReply Boolean  @default(false)
+  chatTranscript  String?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model MitraSession {
+  id              String   @id @default(cuid())
+  sessionId       String   @unique
+  guestName       String?
+  guestPhone      String?
+  messagesJson    String   @default("[]")
+  needsHumanReply Boolean  @default(false)
+  extractedLeadId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Package {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  titleHi        String   @default("")
+  subtitle       String
+  description    String
+  priceLabel     String
+  inclusionsJson String   // JSON array
+  image          String
+  active         Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model MenuItem {
+  id          String  @id @default(cuid())
+  category    String
+  name        String
+  description String
+  price       Int
+  veg         Boolean @default(true)
+  popular     Boolean @default(false)
+  active      Boolean @default(true)
+  sortOrder   Int     @default(0)
+}
+
+model GalleryItem {
+  id        String @id @default(cuid())
+  src       String
+  title     String
+  category  String
+  sortOrder Int    @default(0)
+}
+
+model Coupon {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  description   String
+  discountType  String   @default("PERCENT")
+  discountValue Int
+  minNights     Int      @default(1)
+  active        Boolean  @default(true)
+  validUntil    String?
+  usageCount    Int      @default(0)
+  createdAt     DateTime @default(now())
+}
+
+model Review {
+  id         String    @id @default(cuid())
+  guestName  String
+  location   String
+  source     String    @default("Website")
+  rating     Int       @default(5)
+  comment    String
+  roomTypeId String?
+  roomType   RoomType? @relation(fields: [roomTypeId], references: [id], onDelete: SetNull)
+  status     String    @default("APPROVED")
+  isDemo     Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+}
+
+model SiteContent {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  valueJson String
+  updatedAt DateTime @updatedAt
+}
+
+model BlogPost {
+  id         String   @id @default(cuid())
+  slug       String   @unique
+  title      String
+  excerpt    String
+  content    String
+  coverImage String
+  published  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}

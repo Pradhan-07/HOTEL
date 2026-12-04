@@ -1,0 +1,56 @@
+export type Locale = "en" | "hi";
+
+export const DICTIONARY: Record<Locale, Record<string, string>> = {
+  en: {
+    nav_rooms: "Rooms",
+    nav_dining: "Dining",
+    nav_experiences: "Things to do",
+    nav_weddings: "Weddings",
+    nav_gallery: "Gallery",
+    nav_contact: "Contact",
+    nav_book: "Book Now",
+    hero_title: "Hotel Toppers Corner, Mount Abu",
+    hero_subtitle:
+      "Garden hotel opposite St. Mary's School, 2.6 km from Nakki Lake. Air-conditioned rooms, a 1.2 acre lawn and Rajasthani food at Nimantran.",
+    hero_cta_rooms: "View Rooms",
+    hero_cta_book: "Book Direct",
+    widget_checkin: "Check-in",
+    widget_checkout: "Check-out",
+    widget_guests: "Guests",
+    widget_check: "Check Availability",
+    section_stays_title: "Rooms and stays",
+    section_stays_sub:
+      "Six room types, from the Deluxe room to the Tree House. Breakfast is included with every room.",
+    per_night: "per night",
+    breakfast_included: "Breakfast included",
+    breakfast_dinner: "Breakfast & dinner included",
+    book_now: "Book Now",
+    view_details: "View Details",
+  },
+  hi: {
+    nav_rooms: "कमरे",
+    nav_dining: "डाइनिंग",
+    nav_experiences: "आसपास घूमने की जगह",
+    nav_weddings: "शादी और इवेंट्स",
+    nav_gallery: "गैलरी",
+    nav_contact: "संपर्क",
+    nav_book: "बुक करें",
+    hero_title: "होटल टॉपर्स कॉर्नर, माउंट आबू",
+    hero_subtitle:
+      "सेंट मैरी स्कूल के सामने, नक्की झील से 2.6 किमी दूर। एसी कमरे, 1.2 एकड़ लॉन और निमंत्रण में राजस्थानी भोजन।",
+    hero_cta_rooms: "कमरे देखें",
+    hero_cta_book: "सीधे बुक करें",
+    widget_checkin: "चेक-इन",
+    widget_checkout: "चेक-आउट",
+    widget_guests: "मेहमान",
+    widget_check: "उपलब्धता जांचें",
+    section_stays_title: "कमरे और आवास",
+    section_stays_sub:
+      "डीलक्स कमरे से लेकर ट्री हाउस तक छह विकल्प। हर कमरे के साथ नाश्ता शामिल है।",
+    per_night: "प्रति रात",
+    breakfast_included: "नाश्ता शामिल",
+    breakfast_dinner: "नाश्ता और डिनर शामिल",
+    book_now: "बुक करें",
+    view_details: "विवरण देखें",
+  },
+};
